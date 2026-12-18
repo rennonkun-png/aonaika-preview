@@ -165,6 +165,21 @@ td { color: var(--ao); }
 .doc { position: relative; z-index: 1; padding: 130px 40px; background: var(--mist); }
 .doc__inner { display: grid; grid-template-columns: 1fr 1.25fr; gap: 72px; max-width: 1120px; margin: 0 auto; align-items: start; }
 .doc__inner img { width: 100%; aspect-ratio: 4/4.4; object-fit: cover; object-position: 50% 20%; }
+.doc__visual { margin: 0; }
+/* 2枚の写真を重ねたカード。奥の1枚は少しずらして薄く。タップ・スワイプで手前がはがれて奥へ回る */
+.doc__stack { position: relative; aspect-ratio: 4/4.4; margin: 0 48px 40px 0; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 6px; }
+.doc__card { position: absolute; inset: 0; overflow: hidden; background: #0E1B30; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .6s ease, filter .6s ease; will-change: transform; }
+.doc__card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; pointer-events: none; -webkit-user-drag: none; }
+.doc__card:nth-child(2) img { object-position: 42% 50%; }
+.doc__card.is-front { z-index: 2; transform: none; opacity: 1; outline: 3px solid rgba(255, 255, 255, .85); outline-offset: -3px; }
+.doc__card.is-back { z-index: 1; transform: translate(46px, 34px) rotate(6deg); opacity: .78; filter: saturate(.7) brightness(.8); outline: 3px solid rgba(255, 255, 255, .85); outline-offset: -3px; }
+.doc__card.is-out { transform: translate(-30%, 5%) rotate(-10deg); opacity: 0; }
+.doc__cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 12px; font-size: 13px; letter-spacing: .06em; line-height: 1.7; color: var(--ink-2); }
+.doc__cap span { transition: opacity .3s; }
+.doc__cap.is-swap span { opacity: 0; }
+.doc__cap small { font-size: 11px; opacity: .65; white-space: nowrap; }
+@media (hover: hover) { .doc__stack:hover .doc__card.is-front { transform: translate(-4px, -4px); } }
+@media (prefers-reduced-motion: reduce) { .doc__card { transition: none; } }
 .doc__role { font-size: 13px; letter-spacing: .24em; color: var(--ink-2); }
 .doc h2 { margin-top: 8px; font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: .16em; }
 .doc h2 small { display: block; margin-top: 8px; font-family: "Zen Kaku Gothic New", sans-serif; font-size: 13px; letter-spacing: .1em; color: var(--ink-2); }
@@ -198,7 +213,8 @@ td { color: var(--ao); }
 @media (max-width: 1023px) {
   .check__inner { grid-template-columns: 1fr; gap: 32px; padding: 48px; }
   .doc__inner { grid-template-columns: 1fr; gap: 40px; }
-  .doc__inner img { max-width: 420px; }
+  .doc__visual { max-width: 420px; }
+  .doc__cap { flex-direction: column; align-items: flex-start; gap: 2px; }   /* 狭い幅では説明と「タップでめくれます」を2段に */
   .care__inner { grid-template-columns: 1fr; gap: 40px; }
   .care__head { position: static; }
   .tech__inner { grid-template-columns: 1fr; }
@@ -526,7 +542,13 @@ html.fv-lock { overflow: hidden; }
 
   <section class="doc" id="doctor">
     <div class="doc__inner">
-      <img src="assets/img/5517.jpg" alt="院長 青木泰孝">
+      <figure class="doc__visual">
+        <div class="doc__stack" role="button" tabindex="0" aria-label="次の写真を見る">
+          <div class="doc__card is-front" data-cap="院長 青木 泰孝"><img src="assets/img/5517.jpg" alt="院長 青木泰孝"></div>
+          <div class="doc__card is-back" data-cap="検査の前後も、声をかけながら進めます。"><img src="assets/img/doc-talk.jpg" alt="検査の前に患者さんへ声をかける院長"></div>
+        </div>
+        <figcaption class="doc__cap"><span>院長 青木 泰孝</span><small>写真をタップするとめくれます</small></figcaption>
+      </figure>
       <div>
         <p class="doc__role">院長</p>
         <h2>青木 泰孝<small>医学博士／日本外科学会 外科専門医</small></h2>
@@ -603,6 +625,55 @@ html.fv-lock { overflow: hidden; }
 <footer class="ft">© あお内科・内視鏡クリニック</footer>
 
 <script src="assets/common.js?v=3"></script>
+<script>
+// 院長紹介：重ねた写真をめくる（タップ／左右スワイプ／Enter）。画面内にある間は数秒おきに自動でもめくる
+(function () {
+  var st = document.querySelector('.doc__stack'); if (!st) return;
+  var cap = document.querySelector('.doc__cap span'), busy = false, timer, idle = Date.now();   // 見え始めてすぐには自動でめくらない
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function flip() {
+    if (busy) return; busy = true;
+    var f = st.querySelector('.is-front'), b = st.querySelector('.is-back');
+    f.classList.add('is-out');
+    if (cap) { cap.parentNode.classList.add('is-swap'); }
+    setTimeout(function () {
+      b.classList.remove('is-back'); b.classList.add('is-front');
+      f.classList.remove('is-front', 'is-out'); f.classList.add('is-back');
+      if (cap) { cap.textContent = b.getAttribute('data-cap') || ''; cap.parentNode.classList.remove('is-swap'); }
+      setTimeout(function () { busy = false; }, 500);
+    }, reduce ? 0 : 420);
+  }
+  // マウス：クリックでめくる。タッチ：タップか左右スワイプでめくる（縦スクロールの指は無視）
+  Array.prototype.forEach.call(st.querySelectorAll('img'), function (i) { i.draggable = false; });
+  var mx = null, dragged = false;
+  st.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { mx = e.clientX; dragged = false; } });
+  st.addEventListener('pointerup', function (e) {
+    if (e.pointerType !== 'mouse' || mx === null) return;
+    if (Math.abs(e.clientX - mx) > 40) { dragged = true; idle = Date.now(); flip(); }   // マウスでも左右に引けばめくれる
+    mx = null;
+  });
+  st.addEventListener('click', function (e) { if (e.pointerType === 'touch' || dragged) { dragged = false; return; } idle = Date.now(); flip(); });
+  var tx = null, ty = null;
+  st.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  st.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = ty = null;
+    var swipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy), tap = Math.abs(dx) < 10 && Math.abs(dy) < 10;
+    if (!swipe && !tap) return;
+    if (e.cancelable) e.preventDefault();   // タップのあとの click で二重にめくらない
+    idle = Date.now(); flip();
+  });
+  st.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); idle = Date.now(); flip(); } });
+  if (!reduce && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        clearInterval(timer);
+        if (e.isIntersecting) timer = setInterval(function () { if (Date.now() - idle > 9000) flip(); }, 6000);
+      });
+    }, { threshold: .5 }).observe(st);
+  }
+})();
+</script>
 <script>
 (function () {
   var hero = document.querySelector('.hero');
