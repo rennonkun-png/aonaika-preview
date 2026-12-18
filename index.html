@@ -187,13 +187,18 @@ td { color: var(--ao); }
 .faq summary:hover { color: var(--ao); }
 .faq details p { padding: 0 48px 26px 2.2em; font-size: 15px; line-height: 2; color: var(--ink-2); }
 
+/* ヘッダー：ロゴ・メニュー・ボタンは途中で折り返さない。横幅 1200px 未満は PC メニューが収まらないのでハンバーガーに切り替える */
+.logo, .nav a, .hd .btn { white-space: nowrap; }
+@media (max-width: 1279px) { .hd { gap: 24px; padding: 0 28px; } .nav { gap: 22px; } }
+@media (max-width: 1199px) {
+  .nav { display: none; }
+  .hd .btn { margin-left: auto; }
+  .mbtn { display: inline-flex; }
+}
 @media (max-width: 1023px) {
   .check__inner { grid-template-columns: 1fr; gap: 32px; padding: 48px; }
   .doc__inner { grid-template-columns: 1fr; gap: 40px; }
   .doc__inner img { max-width: 420px; }
-  .nav { display: none; }
-  .hd .btn { margin-left: auto; }
-  .mbtn { display: inline-flex; }
   .care__inner { grid-template-columns: 1fr; gap: 40px; }
   .care__head { position: static; }
   .tech__inner { grid-template-columns: 1fr; }
@@ -299,7 +304,7 @@ body { background: #0E1B30; }
 .kv { z-index: 3; width: max-content; max-width: 92vw; padding: 0; background: none; box-shadow: none; text-align: center; }
 .hero .kv, .hero.is-in .kv { opacity: 0; transition: none; }
 .hero.p-msg .kv { opacity: 1; }
-.kv h1 { font-family: "Shippori Antique B1", "Shippori Antique", "Shippori Mincho", serif; font-size: clamp(34px, 5.2vw, 76px); font-weight: 400; line-height: 1.15; letter-spacing: 0; color: #15181F; }
+.kv .kv__h { margin: 0; font-family: "Shippori Antique B1", "Shippori Antique", "Shippori Mincho", serif; font-size: clamp(34px, 5.2vw, 76px); font-weight: 400; line-height: 1.15; letter-spacing: 0; color: #15181F; }
 .kv__line { display: inline-block; padding: .16em .55em .18em; margin: .1em 0; background: #F1EEE8; transform: rotate(var(--lr, 0deg)); }
 .kv__line i { display: inline-block; font-style: normal; padding: .04em .1em .06em; margin: 0 .01em; background: #FFFFFF; transform: rotate(var(--cr, 0deg)) translateY(var(--cy, 0)); opacity: 0; }
 /* 帯は、最初の1文字が貼られるまで見せない（文字のない空の帯が残らないように） */
@@ -331,10 +336,13 @@ main section h2, .gap p, h3, .qa__answer h3, .doc h2 { font-weight: 800 !importa
 main { overflow-x: clip; }
 .gap p { max-width: calc(100vw - 32px); }
 /* ことばの書体（Shippori Antique）は太さが1種類しかないので、輪郭を少し太らせる */
-.kv h1 { -webkit-text-stroke: .035em #15181F; }
+.kv .kv__h { -webkit-text-stroke: .035em #15181F; }
+.kv .kv__h--final { display: none; }
+.hero.p-final .kv__h--msg { display: none; }
+.hero.p-final .kv__h--final { display: block; }
 html.fv-lock { overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .hero::before { display: none; } .hero .kv, .hero.is-in .kv { opacity: 1; } .kv__line i, .kv__label { opacity: 1; } .hero .sc { display: none; } }
-@media (max-width: 767px) { .kv h1 { font-size: 34px; } }
+@media (prefers-reduced-motion: reduce) { .hero::before { display: none; } .hero .kv, .hero.is-in .kv { opacity: 1; } .kv__line i, .kv__label { opacity: 1; } .kv .kv__h--msg { display: none; } .kv .kv__h--final { display: block; } .hero .sc { display: none; } }
+@media (max-width: 767px) { .kv .kv__h { font-size: 34px; } .kv .kv__h--msg { font-size: 30px; } }
 </style>
 </head>
 <body>
@@ -388,7 +396,8 @@ html.fv-lock { overflow: hidden; }
     <figure class="sc" data-pc="95.9,86.7,10.2,0" data-sp="85.9,95.2,26.6,0"><div class="torn"><img src="assets/img/5418.jpg" alt="内視鏡検査の準備をする医師"></div></figure>
     <figure class="sc" data-pc="59.9,90.1,9.7,0" data-sp="-"><div class="torn"><img src="assets/img/5532.jpg" alt="受付"></div></figure>
     <div class="hero__copy kv">
-      <h1><span class="kv__line"><i>内</i><i>視</i><i>鏡</i><i>検</i><i>査</i><i>を</i><i>、</i></span><br><span class="kv__line"><i>も</i><i>っ</i><i>と</i><i>身</i><i>近</i><i>に</i><i>。</i></span></h1>
+      <p class="kv__h kv__h--msg" aria-hidden="true"><span class="kv__line"><i>「</i><i>楽</i><i>な</i><i>検</i><i>査</i><i>」</i><i>を</i><i>、</i></span><br><span class="kv__line"><i>あ</i><i>た</i><i>り</i><i>ま</i><i>え</i><i>に</i><i>。</i></span></p>
+      <h1 class="kv__h kv__h--final"><span class="kv__line"><i>内</i><i>視</i><i>鏡</i><i>検</i><i>査</i><i>を</i><i>、</i></span><br><span class="kv__line"><i>も</i><i>っ</i><i>と</i><i>身</i><i>近</i><i>に</i><i>。</i></span></h1>
       <p class="kv__label"><span>AO NAIKA</span><span>ENDOSCOPY CLINIC</span></p>
     </div>
   </section>
@@ -634,9 +643,11 @@ html.fv-lock { overflow: hidden; }
   Array.prototype.forEach.call(hero.querySelectorAll('.kv__line'), function (l) { l.style.clipPath = polygon([edge(10), edge(7), edge(10), edge(7)], .012); });
 
   // ことばの1文字ずつに、紙を貼ったような小さな傾き
-  var chars = Array.prototype.slice.call(hero.querySelectorAll('.kv__line i'));
+  var charsM = Array.prototype.slice.call(hero.querySelectorAll('.kv__h--msg .kv__line i'));   // 最初（写真の上）のことば
+  var charsF = Array.prototype.slice.call(hero.querySelectorAll('.kv__h--final .kv__line i')); // 動画の上のことば
+  var chars = charsM.concat(charsF);
   chars.forEach(function (c) { c.style.setProperty('--cr', (Math.random() * 7 - 3.5).toFixed(1) + 'deg'); c.style.setProperty('--cy', (Math.random() * .12 - .06).toFixed(2) + 'em'); });
-  Array.prototype.forEach.call(hero.querySelectorAll('.kv__line'), function (l, i) { l.style.setProperty('--lr', (i ? 1 : -1) * (0.6 + Math.random() * 1.2).toFixed(1) + 'deg'); });
+  Array.prototype.forEach.call(hero.querySelectorAll('.kv__line'), function (l, i) { l.style.setProperty('--lr', (i % 2 ? 1 : -1) * (0.6 + Math.random() * 1.2).toFixed(1) + 'deg'); });
   new MutationObserver(function () {
     if (!hero.classList.contains('is-in')) return;
     if (!burst) hero.classList.remove('is-in');  // 共通の「散らばる」は、束ができるまで止めておく
@@ -673,17 +684,17 @@ html.fv-lock { overflow: hidden; }
     add(t0, hero, 'is-in');                      // ぶわっ
     var tm = t0 + 1400;                          // 散らばり切ったら、すぐことば
     add(tm, hero, 'p-msg');
-    chars.forEach(function (c, k) { add(tm + 120 + k * 65, c, 'is-on'); });
-    var tl = tm + 120 + chars.length * 65 + 250;
+    charsM.forEach(function (c, k) { add(tm + 120 + k * 65, c, 'is-on'); });
+    var tl = tm + 120 + charsM.length * 65 + 250;
     add(tl, hero.querySelector('.kv__label'), 'is-on');
     add(tl + 800, hero, 'p-gather');             // 全部出そろったら、すぐパッと消え始める
     add(tl + 2400, hero, 'p-reveal');            // ことばまで消えたら、紙が薄れて動画が現れる
     setTimeout(function () { playBg(true); }, tl + 2400);   // 動画はここで初めて、廊下を歩く足元から（スマホで止められたら、最初のタッチで再生）
-    var tf = tl + 2700;                          // 動画が見え始めたら、ことばを最初と同じく1文字ずつ
-    setTimeout(function () { chars.forEach(function (c) { c.classList.remove('is-on'); }); hero.querySelector('.kv__label').classList.remove('is-on'); hero.classList.add('p-final'); }, tf);
-    chars.forEach(function (c, k) { add(tf + 150 + k * 65, c, 'is-on'); });
-    add(tf + 150 + chars.length * 65 + 250, hero.querySelector('.kv__label'), 'is-on');
-    setTimeout(unlock, tf + 150 + chars.length * 65 + 900);   // ことばが戻り切ったらスクロール解禁
+    var tf = tl + 2700;                          // 動画が見え始めたら、ことばを入れ替えて（「身近に」へ）1文字ずつ
+    setTimeout(function () { charsM.forEach(function (c) { c.classList.remove('is-on'); }); hero.querySelector('.kv__label').classList.remove('is-on'); hero.classList.add('p-final'); }, tf);
+    charsF.forEach(function (c, k) { add(tf + 150 + k * 65, c, 'is-on'); });
+    add(tf + 150 + charsF.length * 65 + 250, hero.querySelector('.kv__label'), 'is-on');
+    setTimeout(unlock, tf + 150 + charsF.length * 65 + 900);   // ことばが戻り切ったらスクロール解禁
   }).observe(hero, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
